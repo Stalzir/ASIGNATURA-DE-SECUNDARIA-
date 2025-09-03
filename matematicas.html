@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asignatura de Matemáticas</title>
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      color:white;
+      text-align:center;
+      padding: 20px;
+    }
+    h1 {
+      font-size:42px;
+      margin-bottom:30px;
+      font-family: 'Segoe UI Black', Impact, Georgia, 'Times New Roman', cursive, sans-serif;
+      background: linear-gradient(90deg,#FFD93D,#FF6B6B,#6BCB77,#4D96FF,#A66BFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    .btn {
+      background:#FF6B6B;
+      color:white;
+      border:none;
+      padding:12px 28px;
+      border-radius:12px;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      margin:8px;
+      box-shadow:0 6px 16px rgba(255,107,107,0.4);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      transform:scale(1.05);
+      box-shadow:0 10px 28px rgba(255,107,107,0.6);
+    }
+    #quizBox {
+      display:none;
+      background:#1e293b;
+      padding:30px;
+      border-radius:14px;
+      max-width:600px;
+      width:100%;
+      text-align:left;
+      box-shadow:0 8px 24px rgba(0,0,0,0.6);
+    }
+    #quizBox h2 {
+      margin-bottom:20px;
+    }
+    .option {
+      display:block;
+      margin:8px 0;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      background:#334155;
+      transition: background 0.2s ease;
+      border:none;
+      width:100%;
+      text-align:left;
+      color:white;
+    }
+    .option:hover { background:#475569; }
+    .selected { background:#6BCB77 !important; }
+    #result {
+      font-size:20px;
+      margin-top:20px;
+      font-weight:bold;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE Matemáticas</h1>
+
+  <button class="btn" id="jugarBtn">¡JUGAR!</button>
+
+  <div id="quizBox">
+    <h2 id="preguntaTexto">Pregunta</h2>
+    <div id="opciones"></div>
+    <button class="btn" id="siguienteBtn">Siguiente</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const preguntas = [
+      { pregunta: "¿Cuál es el valor de x en 2x + 5 = 11?", opciones: ["x=2", "x=3", "x=6", "x=8"], correcta: 1 },
+      { pregunta: "¿Cuánto es (3² + 4²)?", opciones: ["12", "25", "7", "49"], correcta: 1 },
+      { pregunta: "La raíz cuadrada de 144 es:", opciones: ["10", "11", "12", "14"], correcta: 2 },
+      { pregunta: "El área de un triángulo con base 10 y altura 8 es:", opciones: ["40", "80", "18", "20"], correcta: 0 },
+      { pregunta: "¿Cuál es el resultado de 5³?", opciones: ["10", "25", "125", "15"], correcta: 2 },
+      { pregunta: "Si un ángulo recto mide 90°, ¿cuánto mide uno llano?", opciones: ["45°", "90°", "180°", "360°"], correcta: 2 },
+      { pregunta: "¿Cuál es el perímetro de un cuadrado de lado 6?", opciones: ["12", "18", "24", "36"], correcta: 2 },
+      { pregunta: "¿Qué es un número primo?", opciones: ["Divisible solo por 1 y por sí mismo", "Un múltiplo de 2", "Un número par", "Un número con raíz exacta"], correcta: 0 },
+      { pregunta: "¿Cuánto es 7 × 8?", opciones: ["54", "56", "64", "48"], correcta: 1 },
+      { pregunta: "¿Cuál es la pendiente de una recta horizontal?", opciones: ["0", "1", "Infinita", "-1"], correcta: 0 },
+      { pregunta: "¿Cuál es el valor de π (aprox.)?", opciones: ["2.14", "3.14", "3.41", "4.13"], correcta: 1 },
+      { pregunta: "El volumen de un cubo de arista 4 es:", opciones: ["16", "32", "48", "64"], correcta: 3 },
+      { pregunta: "¿Qué clase de triángulo tiene sus tres lados iguales?", opciones: ["Isósceles", "Escaleno", "Equilátero", "Rectángulo"], correcta: 2 },
+      { pregunta: "¿Cuál es el máximo común divisor de 24 y 36?", opciones: ["6", "12", "18", "24"], correcta: 1 },
+      { pregunta: "¿Cuánto es 15% de 200?", opciones: ["25", "30", "35", "40"], correcta: 1 }
+    ];
+
+    let preguntaActual = 0;
+    let puntaje = 0;
+    let respuestaSeleccionada = null;
+
+    const jugarBtn = document.getElementById("jugarBtn");
+    const quizBox = document.getElementById("quizBox");
+    const preguntaTexto = document.getElementById("preguntaTexto");
+    const opcionesDiv = document.getElementById("opciones");
+    const siguienteBtn = document.getElementById("siguienteBtn");
+    const result = document.getElementById("result");
+
+    jugarBtn.addEventListener("click", () => {
+      jugarBtn.style.display = "none";
+      quizBox.style.display = "block";
+      mostrarPregunta();
+    });
+
+    function mostrarPregunta() {
+      const q = preguntas[preguntaActual];
+      preguntaTexto.textContent = `Pregunta ${preguntaActual+1}: ${q.pregunta}`;
+      opcionesDiv.innerHTML = "";
+      respuestaSeleccionada = null;
+
+      q.opciones.forEach((opcion, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.classList.add("option");
+        btn.addEventListener("click", () => seleccionarOpcion(index, btn));
+        opcionesDiv.appendChild(btn);
+      });
+    }
+
+    function seleccionarOpcion(index, btn) {
+      const opciones = document.querySelectorAll(".option");
+      opciones.forEach(o => o.classList.remove("selected"));
+      btn.classList.add("selected");
+      respuestaSeleccionada = index;
+    }
+
+    siguienteBtn.addEventListener("click", () => {
+      if (respuestaSeleccionada === null) {
+        alert("Por favor selecciona una respuesta antes de continuar.");
+        return;
+      }
+
+      if (respuestaSeleccionada === preguntas[preguntaActual].correcta) {
+        puntaje++;
+      }
+
+      preguntaActual++;
+      if (preguntaActual < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        quizBox.innerHTML = `
+          <h2>Asignatura completada</h2>
+          <p id="result">Tu puntaje: ${puntaje} / ${preguntas.length}</p>
+          <a href="pagina de estudio secundaria.html">
+            <button class="btn">← Volver al inicio</button>
+          </a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

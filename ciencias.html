@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asignatura de Ciencias</title>
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      color:white;
+      text-align:center;
+      padding: 20px;
+    }
+    h1 {
+      font-size:42px;
+      margin-bottom:30px;
+      font-family: 'Segoe UI Black', Impact, Georgia, 'Times New Roman', cursive, sans-serif;
+      background: linear-gradient(90deg,#6BCB77,#FFD93D,#4D96FF,#FF6B6B,#A66BFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    .btn {
+      background:#6BCB77;
+      color:#0b1220;
+      border:none;
+      padding:12px 28px;
+      border-radius:12px;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      margin:8px;
+      box-shadow:0 6px 16px rgba(107,203,119,0.4);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      transform:scale(1.05);
+      box-shadow:0 10px 28px rgba(107,203,119,0.6);
+    }
+    #quizBox {
+      display:none;
+      background:#1e293b;
+      padding:30px;
+      border-radius:14px;
+      max-width:600px;
+      width:100%;
+      text-align:left;
+      box-shadow:0 8px 24px rgba(0,0,0,0.6);
+    }
+    #quizBox h2 {
+      margin-bottom:20px;
+    }
+    .option {
+      display:block;
+      margin:8px 0;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      background:#334155;
+      transition: background 0.2s ease;
+      border:none;
+      width:100%;
+      text-align:left;
+      color:white;
+    }
+    .option.correct { background:#22c55e !important; }
+    .option.incorrect { background:#ef4444 !important; }
+    .locked { pointer-events:none; opacity:0.9; }
+    #result {
+      font-size:20px;
+      margin-top:20px;
+      font-weight:bold;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE CIENCIAS</h1>
+
+  <button class="btn" id="jugarBtn">¡JUGAR!</button>
+
+  <div id="quizBox">
+    <h2 id="preguntaTexto">Pregunta</h2>
+    <div id="opciones"></div>
+    <button class="btn" id="siguienteBtn">Siguiente</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const preguntas = [
+      { pregunta: "¿Cuál es la unidad de fuerza en el Sistema Internacional?", opciones: ["Newton", "Joule", "Watt", "Pascal"], correcta: 0 },
+      { pregunta: "¿Cuál es la fórmula química del agua?", opciones: ["CO2", "H2O", "O2", "NaCl"], correcta: 1 },
+      { pregunta: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Júpiter", "Marte", "Saturno"], correcta: 2 },
+      { pregunta: "¿Cuál es el órgano encargado de bombear la sangre?", opciones: ["Pulmones", "Corazón", "Hígado", "Cerebro"], correcta: 1 },
+      { pregunta: "¿Qué partícula tiene carga negativa?", opciones: ["Protón", "Neutrón", "Electrón", "Ión"], correcta: 2 },
+      { pregunta: "¿Qué gas es esencial para la fotosíntesis?", opciones: ["Oxígeno", "Nitrógeno", "Dióxido de carbono", "Hidrógeno"], correcta: 2 },
+      { pregunta: "¿Cuál es la aceleración de la gravedad en la Tierra?", opciones: ["9.8 m/s²", "10 km/s", "3 m/s²", "1 g"], correcta: 0 },
+      { pregunta: "¿Cuál es la molécula portadora de la información genética?", opciones: ["ARN", "Proteínas", "ADN", "Lípidos"], correcta: 2 },
+      { pregunta: "¿Qué tipo de energía produce una batería?", opciones: ["Eólica", "Química", "Solar", "Térmica"], correcta: 1 },
+      { pregunta: "¿Cuál es la fórmula del ácido sulfúrico?", opciones: ["H2SO4", "NaOH", "HCl", "CH4"], correcta: 0 },
+      { pregunta: "¿Qué tejido transporta agua en las plantas?", opciones: ["Floema", "Xilema", "Epidermis", "Meristemo"], correcta: 1 },
+      { pregunta: "¿Qué científico propuso la teoría de la relatividad?", opciones: ["Newton", "Einstein", "Galileo", "Darwin"], correcta: 1 },
+      { pregunta: "¿Cuál es la capa más externa de la Tierra?", opciones: ["Manto", "Núcleo", "Corteza", "Astenosfera"], correcta: 2 },
+      { pregunta: "¿Cuál es la velocidad de la luz en el vacío?", opciones: ["300,000 km/s", "150,000 km/s", "100,000 km/s", "3,000 km/s"], correcta: 0 },
+      { pregunta: "¿Qué grupo sanguíneo es donante universal?", opciones: ["A", "B", "AB", "O-"], correcta: 3 }
+    ];
+
+    let preguntaActual = 0;
+    let puntaje = 0;
+    let respondido = false;
+
+    const jugarBtn = document.getElementById("jugarBtn");
+    const quizBox = document.getElementById("quizBox");
+    const preguntaTexto = document.getElementById("preguntaTexto");
+    const opcionesDiv = document.getElementById("opciones");
+    const siguienteBtn = document.getElementById("siguienteBtn");
+
+    jugarBtn.addEventListener("click", () => {
+      jugarBtn.style.display = "none";
+      quizBox.style.display = "block";
+      mostrarPregunta();
+    });
+
+    function mostrarPregunta() {
+      const q = preguntas[preguntaActual];
+      preguntaTexto.textContent = `Pregunta ${preguntaActual+1}: ${q.pregunta}`;
+      opcionesDiv.innerHTML = "";
+      respondido = false;
+
+      q.opciones.forEach((opcion, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.classList.add("option");
+        btn.addEventListener("click", () => seleccionarOpcion(index, btn));
+        opcionesDiv.appendChild(btn);
+      });
+    }
+
+    function seleccionarOpcion(index, btn) {
+      if (respondido) return;
+      respondido = true;
+
+      const opciones = document.querySelectorAll(".option");
+      opciones.forEach(o => o.classList.add("locked"));
+
+      if (index === preguntas[preguntaActual].correcta) {
+        btn.classList.add("correct");
+        puntaje++;
+      } else {
+        btn.classList.add("incorrect");
+        opciones[preguntas[preguntaActual].correcta].classList.add("correct");
+      }
+    }
+
+    siguienteBtn.addEventListener("click", () => {
+      if (!respondido) {
+        alert("Por favor selecciona una respuesta antes de continuar.");
+        return;
+      }
+      preguntaActual++;
+      if (preguntaActual < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        quizBox.innerHTML = `
+          <h2>Asignatura completada</h2>
+          <p id="result">Tu puntaje: ${puntaje} / ${preguntas.length}</p>
+          <a href="pagina de estudio secundaria.html">
+            <button class="btn">← Volver al inicio</button>
+          </a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

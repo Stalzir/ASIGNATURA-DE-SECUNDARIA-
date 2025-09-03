@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="es">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asignatura de Arte y Cultura</title>
+  <style>
+    body {
+      margin:0; padding:20px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      color:white; text-align:center;
+    }
+    h1 {
+      font-size:42px; margin-bottom:20px;
+      background: linear-gradient(90deg,#A66BFF,#FF6B6B,#FFD93D,#6BCB77,#4D96FF);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:shine 6s linear infinite;
+    }
+    @keyframes shine {0%{background-position:0% 50%;}100%{background-position:100% 50%;}}
+    .btn {
+      background:#FFD93D; color:#0b1020;
+      border:none; padding:12px 28px;
+      border-radius:12px; font-size:18px;
+      font-weight:bold; cursor:pointer;
+      margin:10px; display:inline-block;
+    }
+    .btn:hover {transform:scale(1.05);}
+    .question-box {
+      display:none; text-align:left;
+      background:#1e293b; padding:20px;
+      border-radius:12px; margin:15px auto;
+      max-width:600px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .question-box.active {display:block;}
+    .options button {
+      display:block; width:100%;
+      margin:8px 0; padding:10px;
+      font-size:15px; border:none;
+      border-radius:8px; cursor:pointer;
+      text-align:left;
+    }
+    .options button.correct {background:#16a34a; color:white;}
+    .options button.incorrect {background:#dc2626; color:white;}
+
+    /* 🔹 quitar la barrita de texto */
+    * { cursor: default; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE ARTE Y CULTURA</h1>
+
+  <button class="btn" onclick="startQuiz()">¡JUGAR!</button>
+
+  <div id="quiz"></div>
+
+  <script>
+    const questions = [
+      {q:"1. ¿Quién pintó la obra 'La última cena'?", options:["Pablo Picasso","Leonardo da Vinci","Miguel Ángel","Rafael"], answer:1},
+      {q:"2. ¿En qué país se originó el ballet clásico?", options:["Francia","Italia","Rusia","Alemania"], answer:0},
+      {q:"3. La pintura rupestre de Altamira se encuentra en:", options:["España","Francia","Italia","México"], answer:0},
+      {q:"4. ¿Cuál de los siguientes NO es un instrumento de cuerda?", options:["Guitarra","Violín","Flauta","Arpa"], answer:2},
+      {q:"5. ¿Quién es considerado el 'Padre de la música clásica'?", options:["Mozart","Beethoven","Haydn","Bach"], answer:2},
+      {q:"6. ¿Qué cultura construyó Machu Picchu?", options:["Azteca","Inca","Maya","Olmeca"], answer:1},
+      {q:"7. El 'Guernica' fue pintado por:", options:["Salvador Dalí","Pablo Picasso","Diego Rivera","Claude Monet"], answer:1},
+      {q:"8. ¿Qué tipo de arte es el origami?", options:["Pintura","Escultura en papel","Grabado","Cerámica"], answer:1},
+      {q:"9. La música criolla del Perú utiliza principalmente la:", options:["Quena","Guitarra","Zampoña","Charango"], answer:1},
+      {q:"10. ¿Quién escribió 'Romeo y Julieta'?", options:["Miguel de Cervantes","William Shakespeare","Lope de Vega","Dante Alighieri"], answer:1},
+      {q:"11. El Renacimiento comenzó en:", options:["Francia","Alemania","Italia","Inglaterra"], answer:2},
+      {q:"12. El 'Danzante de Tijeras' es originario de:", options:["Ayacucho","Cusco","Puno","Arequipa"], answer:0},
+      {q:"13. El impresionismo fue un movimiento principalmente en:", options:["Pintura","Escultura","Música","Arquitectura"], answer:0},
+      {q:"14. ¿Qué pintor es famoso por los girasoles?", options:["Vincent van Gogh","Claude Monet","Paul Cézanne","Edvard Munch"], answer:0},
+      {q:"15. ¿Qué material usaban los griegos en sus esculturas clásicas?", options:["Bronce y mármol","Madera","Arcilla","Hierro"], answer:0}
+    ];
+
+    function startQuiz(){
+      document.querySelector(".btn").style.display="none";
+      const quiz=document.getElementById("quiz");
+      quiz.innerHTML="";
+      questions.forEach((item,i)=>{
+        let box=document.createElement("div");
+        box.className="question-box"+(i===0?" active":"");
+        box.id="q"+i;
+        let q=document.createElement("p");
+        q.textContent=item.q;
+        box.appendChild(q);
+        let opts=document.createElement("div");
+        opts.className="options";
+        item.options.forEach((opt,idx)=>{
+          let btn=document.createElement("button");
+          btn.textContent=opt;
+          btn.onclick=()=>checkAnswer(i,idx,btn);
+          opts.appendChild(btn);
+        });
+        box.appendChild(opts);
+        quiz.appendChild(box);
+      });
+    }
+
+    function checkAnswer(qIndex,chosen,btn){
+      const box=document.getElementById("q"+qIndex);
+      const buttons=box.querySelectorAll("button");
+      buttons.forEach(b=>b.disabled=true);
+      if(chosen===questions[qIndex].answer){
+        btn.classList.add("correct");
+      }else{
+        btn.classList.add("incorrect");
+        buttons[questions[qIndex].answer].classList.add("correct");
+      }
+      if(qIndex<questions.length-1){
+        setTimeout(()=>{
+          box.classList.remove("active");
+          document.getElementById("q"+(qIndex+1)).classList.add("active");
+        },800);
+      }else{
+        setTimeout(()=>{
+          let back=document.createElement("a");
+          back.href="pagina de estudio secundaria.html";
+          back.innerHTML='<button class="btn">← Volver al inicio</button>';
+          document.getElementById("quiz").appendChild(back);
+        },800);
+      }
+    }
+  </script>
+</body>
+</html>

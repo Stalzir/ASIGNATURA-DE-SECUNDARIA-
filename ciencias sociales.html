@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asignatura de Ciencias Sociales</title>
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      color:white;
+      text-align:center;
+      padding: 20px;
+    }
+    h1 {
+      font-size:42px;
+      margin-bottom:30px;
+      font-family: 'Segoe UI Black', Impact, Georgia, 'Times New Roman', cursive, sans-serif;
+      background: linear-gradient(90deg,#FFD93D,#FF6B6B,#6BCB77,#4D96FF,#A66BFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    .btn {
+      background:#4D96FF;
+      color:#fff;
+      border:none;
+      padding:12px 28px;
+      border-radius:12px;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      margin:8px;
+      box-shadow:0 6px 16px rgba(77,150,255,0.4);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      transform:scale(1.05);
+      box-shadow:0 10px 28px rgba(77,150,255,0.6);
+    }
+    #quizBox {
+      display:none;
+      background:#1e293b;
+      padding:30px;
+      border-radius:14px;
+      max-width:600px;
+      width:100%;
+      text-align:left;
+      box-shadow:0 8px 24px rgba(0,0,0,0.6);
+    }
+    #quizBox h2 {
+      margin-bottom:20px;
+    }
+    .option {
+      display:block;
+      margin:8px 0;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      background:#334155;
+      transition: background 0.2s ease;
+      border:none;
+      width:100%;
+      text-align:left;
+      color:white;
+    }
+    .option.correct { background:#22c55e !important; }
+    .option.incorrect { background:#ef4444 !important; }
+    .locked { pointer-events:none; opacity:0.9; }
+    #result {
+      font-size:20px;
+      margin-top:20px;
+      font-weight:bold;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE CIENCIAS SOCIALES</h1>
+
+  <button class="btn" id="jugarBtn">¡JUGAR!</button>
+
+  <div id="quizBox">
+    <h2 id="preguntaTexto">Pregunta</h2>
+    <div id="opciones"></div>
+    <button class="btn" id="siguienteBtn">Siguiente</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const preguntas = [
+      { pregunta: "¿En qué año se produjo la independencia del Perú?", opciones: ["1821", "1824", "1810", "1830"], correcta: 0 },
+      { pregunta: "¿Quién fue el primer presidente del Perú?", opciones: ["Simón Bolívar", "José de San Martín", "José de la Riva-Agüero", "Ramón Castilla"], correcta: 2 },
+      { pregunta: "¿Cuál es la capital del Imperio Inca?", opciones: ["Quito", "Cusco", "Lima", "Arequipa"], correcta: 1 },
+      { pregunta: "¿Qué océano baña la costa del Perú?", opciones: ["Atlántico", "Pacífico", "Índico", "Ártico"], correcta: 1 },
+      { pregunta: "¿Qué civilización construyó Machu Picchu?", opciones: ["Mochica", "Inca", "Nazca", "Chavín"], correcta: 1 },
+      { pregunta: "¿Qué país limita con el Perú al este?", opciones: ["Chile", "Ecuador", "Bolivia", "Brasil"], correcta: 3 },
+      { pregunta: "¿En qué año llegó Cristóbal Colón a América?", opciones: ["1492", "1500", "1485", "1519"], correcta: 0 },
+      { pregunta: "¿Cuál es el río más largo del mundo?", opciones: ["Amazonas", "Nilo", "Yangtsé", "Misisipi"], correcta: 0 },
+      { pregunta: "¿Cuál fue la capital del Virreinato del Perú?", opciones: ["Cusco", "Quito", "Lima", "Arequipa"], correcta: 2 },
+      { pregunta: "¿Qué presidente peruano abolió la esclavitud?", opciones: ["Ramón Castilla", "José Balta", "Andrés Avelino Cáceres", "Nicolás de Piérola"], correcta: 0 },
+      { pregunta: "¿En qué año se dio la Guerra del Pacífico?", opciones: ["1879", "1821", "1914", "1895"], correcta: 0 },
+      { pregunta: "¿Qué cultura preincaica destacó por sus líneas geoglifos?", opciones: ["Nazca", "Moche", "Paracas", "Tiahuanaco"], correcta: 0 },
+      { pregunta: "¿Qué cordillera recorre el territorio peruano?", opciones: ["Alpes", "Andes", "Rocosas", "Himalaya"], correcta: 1 },
+      { pregunta: "¿Quién escribió la obra 'Comentarios Reales de los Incas'?", opciones: ["Inca Garcilaso de la Vega", "Ricardo Palma", "Mario Vargas Llosa", "José María Arguedas"], correcta: 0 },
+      { pregunta: "¿Cuál es la forma de gobierno del Perú?", opciones: ["Monarquía", "República democrática", "Dictadura", "Imperio"], correcta: 1 }
+    ];
+
+    let preguntaActual = 0;
+    let puntaje = 0;
+    let respondido = false;
+
+    const jugarBtn = document.getElementById("jugarBtn");
+    const quizBox = document.getElementById("quizBox");
+    const preguntaTexto = document.getElementById("preguntaTexto");
+    const opcionesDiv = document.getElementById("opciones");
+    const siguienteBtn = document.getElementById("siguienteBtn");
+
+    jugarBtn.addEventListener("click", () => {
+      jugarBtn.style.display = "none";
+      quizBox.style.display = "block";
+      mostrarPregunta();
+    });
+
+    function mostrarPregunta() {
+      const q = preguntas[preguntaActual];
+      preguntaTexto.textContent = `Pregunta ${preguntaActual+1}: ${q.pregunta}`;
+      opcionesDiv.innerHTML = "";
+      respondido = false;
+
+      q.opciones.forEach((opcion, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.classList.add("option");
+        btn.addEventListener("click", () => seleccionarOpcion(index, btn));
+        opcionesDiv.appendChild(btn);
+      });
+    }
+
+    function seleccionarOpcion(index, btn) {
+      if (respondido) return;
+      respondido = true;
+
+      const opciones = document.querySelectorAll(".option");
+      opciones.forEach(o => o.classList.add("locked"));
+
+      if (index === preguntas[preguntaActual].correcta) {
+        btn.classList.add("correct");
+        puntaje++;
+      } else {
+        btn.classList.add("incorrect");
+        opciones[preguntas[preguntaActual].correcta].classList.add("correct");
+      }
+    }
+
+    siguienteBtn.addEventListener("click", () => {
+      if (!respondido) {
+        alert("Por favor selecciona una respuesta antes de continuar.");
+        return;
+      }
+      preguntaActual++;
+      if (preguntaActual < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        quizBox.innerHTML = `
+          <h2>Asignatura completada</h2>
+          <p id="result">Tu puntaje: ${puntaje} / ${preguntas.length}</p>
+          <a href="pagina de estudio secundaria.html">
+            <button class="btn">← Volver al inicio</button>
+          </a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

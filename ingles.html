@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="en">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asignatura de Inglés</title>
+  <style>
+    body {
+      margin:0; padding:20px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      color:white; text-align:center;
+    }
+    h1 {
+      font-size:42px; margin-bottom:20px;
+      background: linear-gradient(90deg,#FFD93D,#FF6B6B,#6BCB77,#4D96FF,#A66BFF);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:shine 6s linear infinite;
+    }
+    @keyframes shine {0%{background-position:0% 50%;}100%{background-position:100% 50%;}}
+    .btn {
+      background:#FFD93D; color:#0b1020;
+      border:none; padding:12px 28px;
+      border-radius:12px; font-size:18px;
+      font-weight:bold; cursor:pointer;
+      margin:10px; display:inline-block;
+    }
+    .btn:hover {transform:scale(1.05);}
+    .question-box {
+      display:none; text-align:left;
+      background:#1e293b; padding:20px;
+      border-radius:12px; margin:15px auto;
+      max-width:600px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .question-box.active {display:block;}
+    .options button {
+      display:block; width:100%;
+      margin:8px 0; padding:10px;
+      font-size:15px; border:none;
+      border-radius:8px; cursor:pointer;
+      text-align:left;
+    }
+    .options button.correct {background:#16a34a; color:white;}
+    .options button.incorrect {background:#dc2626; color:white;}
+
+    /* 🔹 Esto elimina la barrita de texto */
+    * { cursor: default; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE INGLÉS</h1>
+
+  <button class="btn" onclick="startQuiz()">¡JUGAR!</button>
+
+  <div id="quiz"></div>
+
+  <script>
+    const questions = [
+      {q:"1. What is the past tense of 'go'?", options:["goed","gone","went","goes"], answer:2},
+      {q:"2. Choose the correct sentence:", options:["She go to school.","She goes to school.","She going to school.","She gone to school."], answer:1},
+      {q:"3. Translate: 'Perro' in English is:", options:["Cat","Bird","Dog","Horse"], answer:2},
+      {q:"4. Complete the sentence: ___ apple", options:["a","an","the","no article"], answer:1},
+      {q:"5. Complete the sentence: 'He ___ playing soccer now.'", options:["is","are","was","be"], answer:0},
+      {q:"6. What is the plural of 'child'?", options:["childs","childes","children","childrens"], answer:2},
+      {q:"7. Choose the synonym of 'happy':", options:["sad","glad","angry","hungry"], answer:1},
+      {q:"8. Complete the sentence: 'I ___ English every day.'", options:["study","studies","studying","studied"], answer:0},
+      {q:"9. Choose the opposite of 'big':", options:["huge","giant","small","tall"], answer:2},
+      {q:"10. Which is correct?", options:["She don't like tea.","She doesn't like tea.","She didn't likes tea.","She not like tea."], answer:1},
+      {q:"11. What is the comparative of 'good'?", options:["gooder","more good","better","best"], answer:2},
+      {q:"12. Complete the sentence: 'He is ___ the park.'", options:["in","on","at","under"], answer:0},
+      {q:"13. Translate: 'Libro' in English is:", options:["pen","book","notebook","letter"], answer:1},
+      {q:"14. Which one is a fruit?", options:["carrot","potato","apple","onion"], answer:2},
+      {q:"15. Complete the sentence: 'They ___ happy.'", options:["was","are","is","be"], answer:1}
+    ];
+
+    function startQuiz(){
+      document.querySelector(".btn").style.display="none";
+      const quiz=document.getElementById("quiz");
+      quiz.innerHTML="";
+      questions.forEach((item,i)=>{
+        let box=document.createElement("div");
+        box.className="question-box"+(i===0?" active":"");
+        box.id="q"+i;
+        let q=document.createElement("p");
+        q.textContent=item.q;
+        box.appendChild(q);
+        let opts=document.createElement("div");
+        opts.className="options";
+        item.options.forEach((opt,idx)=>{
+          let btn=document.createElement("button");
+          btn.textContent=opt;
+          btn.onclick=()=>checkAnswer(i,idx,btn);
+          opts.appendChild(btn);
+        });
+        box.appendChild(opts);
+        quiz.appendChild(box);
+      });
+    }
+
+    function checkAnswer(qIndex,chosen,btn){
+      const box=document.getElementById("q"+qIndex);
+      const buttons=box.querySelectorAll("button");
+      buttons.forEach(b=>b.disabled=true);
+      if(chosen===questions[qIndex].answer){
+        btn.classList.add("correct");
+      }else{
+        btn.classList.add("incorrect");
+        buttons[questions[qIndex].answer].classList.add("correct");
+      }
+      if(qIndex<questions.length-1){
+        setTimeout(()=>{
+          box.classList.remove("active");
+          document.getElementById("q"+(qIndex+1)).classList.add("active");
+        },800);
+      }else{
+        setTimeout(()=>{
+          let back=document.createElement("a");
+          back.href="pagina de estudio secundaria.html";
+          back.innerHTML='<button class="btn">← Volver al inicio</button>';
+          document.getElementById("quiz").appendChild(back);
+        },800);
+      }
+    }
+  </script>
+</body>
+</html>

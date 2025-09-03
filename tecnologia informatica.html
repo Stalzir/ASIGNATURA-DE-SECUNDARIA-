@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="es">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asignatura de Tecnología e Informática</title>
+  <style>
+    body {
+      margin:0; padding:20px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      color:white; text-align:center;
+    }
+    h1 {
+      font-size:42px; margin-bottom:20px;
+      background: linear-gradient(90deg,#4D96FF,#FF6B6B,#FFD93D,#6BCB77,#A66BFF);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:shine 6s linear infinite;
+    }
+    @keyframes shine {0%{background-position:0% 50%;}100%{background-position:100% 50%;}}
+    .btn {
+      background:#4D96FF; color:white;
+      border:none; padding:12px 28px;
+      border-radius:12px; font-size:18px;
+      font-weight:bold; cursor:pointer;
+      margin:10px; display:inline-block;
+    }
+    .btn:hover {transform:scale(1.05);}
+    .question-box {
+      display:none; text-align:left;
+      background:#1e293b; padding:20px;
+      border-radius:12px; margin:15px auto;
+      max-width:600px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .question-box.active {display:block;}
+    .options button {
+      display:block; width:100%;
+      margin:8px 0; padding:10px;
+      font-size:15px; border:none;
+      border-radius:8px; cursor:pointer;
+      text-align:left;
+    }
+    .options button.correct {background:#16a34a; color:white;}
+    .options button.incorrect {background:#dc2626; color:white;}
+
+    /* 🔹 quitar la barrita de texto */
+    * { cursor: default; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE TECNOLOGÍA E INFORMÁTICA</h1>
+
+  <button class="btn" onclick="startQuiz()">¡JUGAR!</button>
+
+  <div id="quiz"></div>
+
+  <script>
+    const questions = [
+      {q:"1. ¿Qué significa CPU?", options:["Central Processing Unit","Computer Personal Unit","Control Program Utility","Central Program Unit"], answer:0},
+      {q:"2. ¿Cuál es un sistema operativo?", options:["Linux","Google","Facebook","Intel"], answer:0},
+      {q:"3. La unidad básica de información en informática es:", options:["Byte","Bit","Kilobyte","Megabyte"], answer:1},
+      {q:"4. ¿Cuál es un dispositivo de salida?", options:["Teclado","Ratón","Monitor","Micrófono"], answer:2},
+      {q:"5. ¿Qué significa HTML?", options:["HyperText Markup Language","High Transfer Machine Language","Hyper Transfer Mark Language","Home Tool Markup Language"], answer:0},
+      {q:"6. En informática, un 'bug' es:", options:["Un virus","Un error en el programa","Un archivo oculto","Un tipo de software"], answer:1},
+      {q:"7. ¿Cuál de los siguientes es un navegador web?", options:["Windows","Chrome","Linux","Excel"], answer:1},
+      {q:"8. ¿Qué es un algoritmo?", options:["Un error lógico","Una secuencia de pasos para resolver un problema","Un lenguaje de programación","Un tipo de computadora"], answer:1},
+      {q:"9. ¿Qué significa la sigla URL?", options:["Universal Resource Locator","Uniform Resource Locator","Universal Reference Link","Unique Resource Locator"], answer:1},
+      {q:"10. ¿Qué significa la sigla USB?", options:["Universal Serial Bus","United Serial Bus","Uniform Standard Bus","Universal Storage Bus"], answer:0},
+      {q:"11. ¿Cuál es un lenguaje de programación?", options:["Java","Google","Excel","Word"], answer:0},
+      {q:"12. ¿Qué dispositivo se usa para guardar información permanentemente?", options:["RAM","ROM","Disco duro","Cache"], answer:2},
+      {q:"13. ¿Cuál es el software usado para escribir textos?", options:["Word","Excel","PowerPoint","Photoshop"], answer:0},
+      {q:"14. En redes, ¿qué significa Wi-Fi?", options:["Wireless Fidelity","Wired File","Wide Fidelity","Wireless File"], answer:0},
+      {q:"15. ¿Qué es la nube en informática?", options:["Un sistema meteorológico","Un almacenamiento y servicios en internet","Un virus informático","Un tipo de cable"], answer:1}
+    ];
+
+    function startQuiz(){
+      document.querySelector(".btn").style.display="none";
+      const quiz=document.getElementById("quiz");
+      quiz.innerHTML="";
+      questions.forEach((item,i)=>{
+        let box=document.createElement("div");
+        box.className="question-box"+(i===0?" active":"");
+        box.id="q"+i;
+        let q=document.createElement("p");
+        q.textContent=item.q;
+        box.appendChild(q);
+        let opts=document.createElement("div");
+        opts.className="options";
+        item.options.forEach((opt,idx)=>{
+          let btn=document.createElement("button");
+          btn.textContent=opt;
+          btn.onclick=()=>checkAnswer(i,idx,btn);
+          opts.appendChild(btn);
+        });
+        box.appendChild(opts);
+        quiz.appendChild(box);
+      });
+    }
+
+    function checkAnswer(qIndex,chosen,btn){
+      const box=document.getElementById("q"+qIndex);
+      const buttons=box.querySelectorAll("button");
+      buttons.forEach(b=>b.disabled=true);
+      if(chosen===questions[qIndex].answer){
+        btn.classList.add("correct");
+      }else{
+        btn.classList.add("incorrect");
+        buttons[questions[qIndex].answer].classList.add("correct");
+      }
+      if(qIndex<questions.length-1){
+        setTimeout(()=>{
+          box.classList.remove("active");
+          document.getElementById("q"+(qIndex+1)).classList.add("active");
+        },800);
+      }else{
+        setTimeout(()=>{
+          let back=document.createElement("a");
+          back.href="pagina de estudio secundaria.html";
+          back.innerHTML='<button class="btn">← Volver al inicio</button>';
+          document.getElementById("quiz").appendChild(back);
+        },800);
+      }
+    }
+  </script>
+</body>
+</html>

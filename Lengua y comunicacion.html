@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asignatura de Lengua y Comunicación</title>
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      color:white;
+      text-align:center;
+      padding: 20px;
+    }
+    h1 {
+      font-size:42px;
+      margin-bottom:30px;
+      font-family: 'Segoe UI Black', Impact, Georgia, 'Times New Roman', cursive, sans-serif;
+      background: linear-gradient(90deg,#FFD93D,#FF6B6B,#6BCB77,#4D96FF,#A66BFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    .btn {
+      background:#FFD93D;
+      color:#0b1220;
+      border:none;
+      padding:12px 28px;
+      border-radius:12px;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      margin:8px;
+      box-shadow:0 6px 16px rgba(255,217,61,0.4);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      transform:scale(1.05);
+      box-shadow:0 10px 28px rgba(255,217,61,0.6);
+    }
+    #quizBox {
+      display:none;
+      background:#1e293b;
+      padding:30px;
+      border-radius:14px;
+      max-width:600px;
+      width:100%;
+      text-align:left;
+      box-shadow:0 8px 24px rgba(0,0,0,0.6);
+    }
+    #quizBox h2 {
+      margin-bottom:20px;
+    }
+    .option {
+      display:block;
+      margin:8px 0;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      background:#334155;
+      transition: background 0.2s ease;
+      border:none;
+      width:100%;
+      text-align:left;
+      color:white;
+    }
+    .option.correct { background:#22c55e !important; } /* verde */
+    .option.incorrect { background:#ef4444 !important; } /* rojo */
+    .locked { pointer-events:none; opacity:0.9; }
+    #result {
+      font-size:20px;
+      margin-top:20px;
+      font-weight:bold;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE Lengua y Comunicación</h1>
+
+  <button class="btn" id="jugarBtn">¡JUGAR!</button>
+
+  <div id="quizBox">
+    <h2 id="preguntaTexto">Pregunta</h2>
+    <div id="opciones"></div>
+    <button class="btn" id="siguienteBtn">Siguiente</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const preguntas = [
+      { pregunta: "¿Cuál es un sinónimo de 'feliz'?", opciones: ["Triste", "Contento", "Oscuro", "Pequeño"], correcta: 1 },
+      { pregunta: "¿Qué tipo de palabra es 'rápidamente'?", opciones: ["Sustantivo", "Adjetivo", "Adverbio", "Verbo"], correcta: 2 },
+      { pregunta: "¿Cuál es la figura literaria en 'Tus ojos son dos luceros'?", opciones: ["Metáfora", "Hipérbole", "Ironía", "Aliteración"], correcta: 0 },
+      { pregunta: "En la palabra 'canción', ¿dónde está la sílaba tónica?", opciones: ["Can", "Ción", "Ci", "Ninguna"], correcta: 1 },
+      { pregunta: "¿Cuál de las siguientes es una oración compuesta?", opciones: ["María canta.", "Pedro estudia y Juan juega.", "Llueve.", "Silencio total."], correcta: 1 },
+      { pregunta: "¿Qué autor escribió 'La Odisea'?", opciones: ["Homero", "Virgilio", "Cervantes", "Shakespeare"], correcta: 0 },
+      { pregunta: "¿Qué es un antónimo de 'grande'?", opciones: ["Pequeño", "Amplio", "Gigante", "Alto"], correcta: 0 },
+      { pregunta: "¿Cuál es el sujeto en: 'El perro corre rápido'?", opciones: ["Corre", "El perro", "Rápido", "Ninguno"], correcta: 1 },
+      { pregunta: "¿Qué tiempo verbal es: 'Yo hablé'?", opciones: ["Futuro", "Pretérito perfecto simple", "Presente", "Copretérito"], correcta: 1 },
+      { pregunta: "¿Qué autor escribió 'Cien años de soledad'?", opciones: ["Mario Vargas Llosa", "Gabriel García Márquez", "Pablo Neruda", "Jorge Luis Borges"], correcta: 1 },
+      { pregunta: "¿Qué es un diptongo?", opciones: ["Unión de dos vocales", "Unión de dos consonantes", "Un verbo irregular", "Un tipo de metáfora"], correcta: 0 },
+      { pregunta: "¿Cuál es un ejemplo de sustantivo abstracto?", opciones: ["Mesa", "Alegría", "Perro", "Montaña"], correcta: 1 },
+      { pregunta: "¿Qué figura literaria es: 'Llueve a cántaros'?", opciones: ["Hipérbole", "Metáfora", "Símil", "Paradoja"], correcta: 0 },
+      { pregunta: "¿Qué autor escribió 'Romeo y Julieta'?", opciones: ["Shakespeare", "Dante", "Homero", "Goethe"], correcta: 0 },
+      { pregunta: "¿Qué es una oración interrogativa?", opciones: ["Una que afirma algo", "Una que niega algo", "Una que pregunta", "Una que ordena"], correcta: 2 }
+    ];
+
+    let preguntaActual = 0;
+    let puntaje = 0;
+    let respuestaSeleccionada = null;
+    let respondido = false;
+
+    const jugarBtn = document.getElementById("jugarBtn");
+    const quizBox = document.getElementById("quizBox");
+    const preguntaTexto = document.getElementById("preguntaTexto");
+    const opcionesDiv = document.getElementById("opciones");
+    const siguienteBtn = document.getElementById("siguienteBtn");
+    const result = document.getElementById("result");
+
+    jugarBtn.addEventListener("click", () => {
+      jugarBtn.style.display = "none";
+      quizBox.style.display = "block";
+      mostrarPregunta();
+    });
+
+    function mostrarPregunta() {
+      const q = preguntas[preguntaActual];
+      preguntaTexto.textContent = `Pregunta ${preguntaActual+1}: ${q.pregunta}`;
+      opcionesDiv.innerHTML = "";
+      respuestaSeleccionada = null;
+      respondido = false;
+
+      q.opciones.forEach((opcion, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.classList.add("option");
+        btn.addEventListener("click", () => seleccionarOpcion(index, btn));
+        opcionesDiv.appendChild(btn);
+      });
+    }
+
+    function seleccionarOpcion(index, btn) {
+      if (respondido) return; // evitar cambiar respuesta
+      respondido = true;
+      respuestaSeleccionada = index;
+
+      const opciones = document.querySelectorAll(".option");
+      opciones.forEach(o => o.classList.add("locked"));
+
+      if (index === preguntas[preguntaActual].correcta) {
+        btn.classList.add("correct");
+        puntaje++;
+      } else {
+        btn.classList.add("incorrect");
+        opciones[preguntas[preguntaActual].correcta].classList.add("correct");
+      }
+    }
+
+    siguienteBtn.addEventListener("click", () => {
+      if (!respondido) {
+        alert("Por favor selecciona una respuesta antes de continuar.");
+        return;
+      }
+
+      preguntaActual++;
+      if (preguntaActual < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        quizBox.innerHTML = `
+          <h2>Asignatura completada</h2>
+          <p id="result">Tu puntaje: ${puntaje} / ${preguntas.length}</p>
+          <a href="pagina de estudio secundaria.html">
+            <button class="btn">← Volver al inicio</button>
+          </a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

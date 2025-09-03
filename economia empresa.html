@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="es">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asignatura de Economía y Empresa</title>
+  <style>
+    body {
+      margin:0; padding:20px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      color:white; text-align:center;
+    }
+    h1 {
+      font-size:42px; margin-bottom:20px;
+      background: linear-gradient(90deg,#FFD93D,#FF6B6B,#6BCB77,#4D96FF,#A66BFF);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:shine 6s linear infinite;
+    }
+    @keyframes shine {0%{background-position:0% 50%;}100%{background-position:100% 50%;}}
+    .btn {
+      background:#FFD93D; color:#0b1020;
+      border:none; padding:12px 28px;
+      border-radius:12px; font-size:18px;
+      font-weight:bold; cursor:pointer;
+      margin:10px; display:inline-block;
+    }
+    .btn:hover {transform:scale(1.05);}
+    .question-box {
+      display:none; text-align:left;
+      background:#1e293b; padding:20px;
+      border-radius:12px; margin:15px auto;
+      max-width:600px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .question-box.active {display:block;}
+    .options button {
+      display:block; width:100%;
+      margin:8px 0; padding:10px;
+      font-size:15px; border:none;
+      border-radius:8px; cursor:pointer;
+      text-align:left;
+    }
+    .options button.correct {background:#16a34a; color:white;}
+    .options button.incorrect {background:#dc2626; color:white;}
+
+    * { cursor: default; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>ASIGNATURA DE ECONOMÍA Y EMPRESA</h1>
+
+  <button class="btn" onclick="startQuiz()">¡JUGAR!</button>
+
+  <div id="quiz"></div>
+
+  <script>
+    const questions = [
+      {q:"1. ¿Qué es la economía?", options:["La ciencia que estudia la escasez y el uso de recursos","El arte de producir dinero","El estudio de las leyes políticas","Una rama de la biología"], answer:0},
+      {q:"2. ¿Qué es el PIB?", options:["Producto Interno Bruto","Producto Industrial Básico","Pago de Impuestos Básicos","Precio Internacional Bruto"], answer:0},
+      {q:"3. La inflación se refiere a:", options:["El aumento general de precios","La disminución del desempleo","La impresión de dinero","La caída de la bolsa"], answer:0},
+      {q:"4. ¿Qué es la oferta en economía?", options:["Cantidad de bienes o servicios que los productores están dispuestos a vender","Cantidad de dinero en circulación","La necesidad de los consumidores","El precio de un producto"], answer:0},
+      {q:"5. ¿Qué es la demanda?", options:["Lo que ofrecen los empresarios","Cantidad de bienes que los consumidores desean comprar","El costo de producir un bien","El ahorro de una familia"], answer:1},
+      {q:"6. ¿Qué estudia la microeconomía?", options:["El comportamiento de consumidores y empresas individuales","La economía mundial","La política monetaria","El comercio internacional"], answer:0},
+      {q:"7. ¿Qué estudia la macroeconomía?", options:["El precio de un producto","El comportamiento agregado de la economía","El salario de una empresa","El costo de producción"], answer:1},
+      {q:"8. ¿Qué es un mercado?", options:["Un lugar donde se intercambian bienes y servicios","Una tienda de barrio","El precio de un producto","Un tipo de empresa"], answer:0},
+      {q:"9. ¿Qué es una empresa?", options:["Una organización que produce bienes o servicios para obtener beneficios","Un grupo de trabajadores sin jefe","Un banco de ahorro","Una institución política"], answer:0},
+      {q:"10. ¿Qué significa inversión?", options:["Gasto en bienes de capital para producir más en el futuro","Compra de comida","Pago de impuestos","Acumular deudas"], answer:0},
+      {q:"11. ¿Qué es el desempleo?", options:["Personas sin trabajo que buscan empleo","Personas que estudian","Personas que viajan","Jubilados retirados"], answer:0},
+      {q:"12. ¿Qué es la globalización?", options:["El proceso de integración económica, social y cultural entre países","El aislamiento económico de un país","El crecimiento de la agricultura","Un tipo de impuesto"], answer:0},
+      {q:"13. ¿Qué es el ahorro?", options:["Parte del ingreso que no se consume","Todo el dinero gastado en bienes","El dinero que se pierde en inversiones","Un tipo de deuda"], answer:0},
+      {q:"14. ¿Qué es un impuesto?", options:["Pago obligatorio al Estado","El precio de los productos","Una contribución voluntaria","Un préstamo bancario"], answer:0},
+      {q:"15. ¿Qué significa 'emprendimiento'?", options:["Iniciar un negocio o proyecto propio","Buscar trabajo en el Estado","Vender únicamente productos importados","Invertir solo en bancos"], answer:0}
+    ];
+
+    function startQuiz(){
+      document.querySelector(".btn").style.display="none";
+      const quiz=document.getElementById("quiz");
+      quiz.innerHTML="";
+      questions.forEach((item,i)=>{
+        let box=document.createElement("div");
+        box.className="question-box"+(i===0?" active":"");
+        box.id="q"+i;
+        let q=document.createElement("p");
+        q.textContent=item.q;
+        box.appendChild(q);
+        let opts=document.createElement("div");
+        opts.className="options";
+        item.options.forEach((opt,idx)=>{
+          let btn=document.createElement("button");
+          btn.textContent=opt;
+          btn.onclick=()=>checkAnswer(i,idx,btn);
+          opts.appendChild(btn);
+        });
+        box.appendChild(opts);
+        quiz.appendChild(box);
+      });
+    }
+
+    function checkAnswer(qIndex,chosen,btn){
+      const box=document.getElementById("q"+qIndex);
+      const buttons=box.querySelectorAll("button");
+      buttons.forEach(b=>b.disabled=true);
+      if(chosen===questions[qIndex].answer){
+        btn.classList.add("correct");
+      }else{
+        btn.classList.add("incorrect");
+        buttons[questions[qIndex].answer].classList.add("correct");
+      }
+      if(qIndex<questions.length-1){
+        setTimeout(()=>{
+          box.classList.remove("active");
+          document.getElementById("q"+(qIndex+1)).classList.add("active");
+        },800);
+      }else{
+        setTimeout(()=>{
+          let back=document.createElement("a");
+          back.href="pagina de estudio secundaria.html";
+          back.innerHTML='<button class="btn">← Volver al inicio</button>';
+          document.getElementById("quiz").appendChild(back);
+        },800);
+      }
+    }
+  </script>
+</body>
+</html>
